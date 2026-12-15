@@ -1,79 +1,103 @@
 #include <assert.h>
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 
-#include "../include/vector.h"
+#include <cml/vector.h>
 
-Vector createVector(u32 len) {
-    double* data = calloc(len, sizeof(*data));
-
-    Vector vec;
-    vec.len = len;
-    vec.data = data;
-
-    return vec;
-}
-
-Vector createVectorFromData(u32 len, double* data) {
-    Vector vec;
-    vec.len = len;
-    vec.data = data;
+static Vector init_vec(int len) {
+    double* data = calloc(len, sizeof(double));
+    Vector vec = {
+        len,
+        data
+    };
 
     return vec;
 }
 
-void freeVector(Vector* vec) {
-    if (vec == NULL) {
-        printf("Passed NULL vector\n");
-        return;
-    }
+Vector create_vec(int len, const double* data) {
+    Vector vec = init_vec(len);
+    *vec.data = *data;
+
+    return vec;
+}
+
+void free_vec(Vector* vec) {
+    assert(vec->data != NULL);
 
     free(vec->data);
-    vec->data = NULL;
-
+    free(vec);
     return;
 }
 
-u32 length(Vector* vec) {
-    return vec->len;
-}
+Vector vec_scalar_sum(Vector* vec, double scalar, bool inplace) {
+    assert(vec->data != NULL);
 
-double innerProduct(Vector* vec1, Vector* vec2) {
-    u32 len1 = length(vec1);
-    u32 len2 = length(vec2);
-
-    assert(len1 == len2);
-
-    double sum = 0.0; 
+    for (int i = 0; i < vec->shape; i++) {
+        vec->data[i] = vec->data[i] + scalar;
+    }
     
-    while (len1 > 0 && len2 > 0) {
-        sum += vec1->data[len1 - 1] * vec2->data[len2 - 1];
-        len1--;
-        len2--;
+    if (!inplace) {
+        Vector new_vec = *vec;
+        return new_vec;
     }
 
-    return sum;
+    return *vec;
 }
 
-double euclideanNorm(Vector* vec) {
-    double sum = 0.0;
+Vector vec_scalar_mul(Vector* vec, double scalar, bool inplace) {
+    assert(vec->data != NULL);
 
-    for (u32 i = 0; i < vec->len; i++) {
-        sum += pow(vec->data[i], 2);    
-    }     
-
-    return sqrt(sum);
-}
-
-double distance(Vector* vec1, Vector* vec2) {
-    assert(vec1->len == vec2->len);
-
-    double sum = 0.0;
-
-    for (u32 i = 0; i < vec1->len; i++) {
-        double sub = vec1->data[i] - vec2->data[i];
-        sum += pow(sub, 2);
+    for (int i = 0; i < vec->shape; i++) {
+        vec->data[i] = vec->data[i] * scalar;
     }
 
-    return sqrt(sum);
+    if (!inplace) {
+        Vector new_vec = *vec;
+        return new_vec;
+    }
+
+    return *vec;
 }
+
+Vector vec_sum(const Vector* vec1, const Vector* vec2) {
+    assert(vec1->shape == vec2->shape && vec1->data != NULL && vec2->data != NULL); 
+
+    Vector new_vec = init_vec(vec1->shape);
+
+    for (int i = 0; i < vec1->shape; i++) {
+        new_vec.data[i] = vec1->data[i] + vec2->data[i]; 
+    } 
+
+    return new_vec;
+}
+
+double vec_norm(const Vector* vec) {
+    assert(vec->data != NULL);
+
+    double norm = 0.0;    
+    for (int i = 0; i < vec->shape; i++) {
+        norm = norm + (vec->data[i] * vec->data[i]);
+    }
+
+    return norm;
+}
+
+double dot_product(const Vector* vec1, const Vector* vec2) {
+    assert(vec1->shape == vec2->shape && vec1->data != NULL && vec2->data != NULL);
+
+    double product = 0.0;
+    for (int i = 0; i < vec1->shape; i++) {
+        product += product + (vec1->data[i] * vec2->data[i]); 
+    }
+
+    return product;
+}
+
+double cosine_dot_product(double product, double norm_vec1, double norm_vec2) {
+    double scalar = product / (norm_vec1 * norm_vec2);
+    double result = cos(scalar);
+
+    return result;
+}
+

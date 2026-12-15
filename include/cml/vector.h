@@ -1,32 +1,26 @@
 #ifndef VECTOR_H
 #define VECTOR_H
 
-#include <stdio.h>
 #include <stdbool.h>
-#include <stdint.h>
-
-typedef int32_t i32;
-typedef int64_t i64;
-typedef uint32_t u32;
-typedef uint64_t u64;
 
 typedef struct {
-    u32 len;
+    int shape;
     double* data;
 } Vector;
 
-Vector createVector(u32 len);
+//funcs for managing the lifetime of vectors
+static Vector init_vec(int len);
+Vector vec(int len, const double* data);
+void free_vec(Vector* vec);
 
-Vector createVectorFromData(u32 len, double* data);
+//funcs for basic operations between vectors and scalars
+Vector vec_scalar_sum(Vector* vec, double scalar, bool inplace);
+Vector vec_scalar_mul(Vector* vec, double scalar, bool inplace);
 
-void freeVector(Vector* vec);
-
-u32 length(Vector* vec);
-
-double innerProduct(Vector* vec1, Vector* vec2);
-
-double euclideanNorm(Vector* vec);
-
-double distance(Vector* vec1, Vector* vec2);
+//funcs for math operations with vecs
+Vector vec_sum(const Vector* vec1, const Vector* vec2);
+double vec_norm(const Vector* vec);
+double dot_product(const Vector* vec1, const Vector* vec2);
+double cosine_dot_product(double product, double norm_vec1, double norm_vec2);
 
 #endif
