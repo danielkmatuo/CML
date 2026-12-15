@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "../include/matrix.h"
+#include <cml/matrix.h>
 
 double getMatrixElem(Matrix* mat, u32 row, u32 col) {
     return mat->data[row * mat->shape.cols + col];

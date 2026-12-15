@@ -1,8 +1,9 @@
-#ifndef MATRIX_H
-#define MATRIX_H
+#ifndef CML_MATRIX_H
+#define CML_MATRIX_H
 
 #include <stdio.h>
 #include <stdint.h>
+#include <stddef.h>
 
 #include "vector.h"
 
