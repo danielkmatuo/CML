@@ -16,17 +16,17 @@ TEST_LINALG_SRCS := $(shell find $(TEST_LINALG_DIR) -name '*.c')
 #src files
 LINALG_SRCS := $(shell find $(LINALG_DIR) -name '*.c')
 
-#objects
-LINALG_OBJS := (LINALG_SRCS:%=$(BUILD_DIR)/%.o)
-
 #compiler variables
 CC := clang
 CPPFLAGS := -Iinclude
 CFLAGS := -Wall -Wextra -std=c17 -O0 -fsanitize=address,undefined
 
-.PHONY: vector
-vector:
-	$(CC) $(CFLAGS) $(CPPFLAGS)
+.PHONY: linalg
+linalg: $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LINALG_SRCS) $(TEST_LINALG_SRCS) -o $(BUILD_DIR)/$(TEST_LINALG)
+
+$(BUILD_DIR):
+	mkdir $(BUILD_DIR)
 
 #clean the build
 .PHONY: clean
