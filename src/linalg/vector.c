@@ -1,11 +1,11 @@
 #include <assert.h>
 #include <math.h>
-#include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 
 #include <cml/vector.h>
 
-static Vector init_vec(int len) {
+static Vector init_vec(size_t len) {
     double* data = calloc(len, sizeof(double));
     Vector vec = {
         len,
@@ -15,18 +15,24 @@ static Vector init_vec(int len) {
     return vec;
 }
 
-Vector create_vec(int len, const double* data) {
+Vector vec(size_t len, const double* data) {
     Vector vec = init_vec(len);
-    *vec.data = *data;
+    memcpy(vec.data, data, sizeof(double) * len);
 
     return vec;
 }
 
 void free_vec(Vector* vec) {
-    assert(vec->data != NULL);
+    if (vec == NULL) {
+        printf("Trying to deallocate a NULL Vector pointer\n");
+        return;
+    }
 
+    assert(vec->data != NULL);
     free(vec->data);
-    free(vec);
+
+    vec->data = NULL;
+    vec->shape = 0;
     return;
 }
 
@@ -48,13 +54,17 @@ Vector vec_scalar_sum(Vector* vec, double scalar, bool inplace) {
 Vector vec_scalar_mul(Vector* vec, double scalar, bool inplace) {
     assert(vec->data != NULL);
 
-    for (int i = 0; i < vec->shape; i++) {
-        vec->data[i] = vec->data[i] * scalar;
+    Vector new_vec = *vec; 
+    for (int j = 0; j < new_vec.shape; j++) {
+        new_vec.data[j] = new_vec.data[j] * scalar;
     }
 
     if (!inplace) {
-        Vector new_vec = *vec;
         return new_vec;
+    }
+
+    for (int i = 0; i < vec->shape; i++) {
+        vec->data[i] = vec->data[i] * scalar;
     }
 
     return *vec;
@@ -72,7 +82,7 @@ Vector vec_sum(const Vector* vec1, const Vector* vec2) {
     return new_vec;
 }
 
-double vec_norm(const Vector* vec) {
+double vec_sqrd_norm(const Vector* vec) {
     assert(vec->data != NULL);
 
     double norm = 0.0;    
@@ -83,20 +93,30 @@ double vec_norm(const Vector* vec) {
     return norm;
 }
 
+double vec_norm(const Vector* vec) {
+    assert(vec->data != NULL);
+
+    double norm = 0.0;    
+    for (int i = 0; i < vec->shape; i++) {
+        norm = norm + (vec->data[i] * vec->data[i]);
+    }
+
+    return sqrt(norm);
+}
+
 double dot_product(const Vector* vec1, const Vector* vec2) {
     assert(vec1->shape == vec2->shape && vec1->data != NULL && vec2->data != NULL);
 
     double product = 0.0;
     for (int i = 0; i < vec1->shape; i++) {
-        product += product + (vec1->data[i] * vec2->data[i]); 
+        product = product + (vec1->data[i] * vec2->data[i]); 
     }
 
     return product;
 }
 
 double cosine_dot_product(double product, double norm_vec1, double norm_vec2) {
-    double scalar = product / (norm_vec1 * norm_vec2);
-    double result = cos(scalar);
+    double result = product / (norm_vec1 * norm_vec2);
 
     return result;
 }

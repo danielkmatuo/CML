@@ -2,15 +2,15 @@
 #define VECTOR_H
 
 #include <stdbool.h>
+#include <stdio.h>
 
 typedef struct {
-    int shape;
+    size_t shape;
     double* data;
 } Vector;
 
 //funcs for managing the lifetime of vectors
-static Vector init_vec(int len);
-Vector vec(int len, const double* data);
+Vector vec(size_t len, const double* data);
 void free_vec(Vector* vec);
 
 //funcs for basic operations between vectors and scalars
@@ -19,6 +19,7 @@ Vector vec_scalar_mul(Vector* vec, double scalar, bool inplace);
 
 //funcs for math operations with vecs
 Vector vec_sum(const Vector* vec1, const Vector* vec2);
+double vec_sqrd_norm(const Vector* vec);
 double vec_norm(const Vector* vec);
 double dot_product(const Vector* vec1, const Vector* vec2);
 double cosine_dot_product(double product, double norm_vec1, double norm_vec2);
