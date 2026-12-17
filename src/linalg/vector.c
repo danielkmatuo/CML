@@ -6,7 +6,7 @@
 #include <cml/vector.h>
 
 static Vector init_vec(size_t len) {
-    double* data = calloc(len, sizeof(double));
+    double* data = calloc(len, sizeof(*data));
     Vector vec = {
         len,
         data
@@ -15,9 +15,9 @@ static Vector init_vec(size_t len) {
     return vec;
 }
 
-Vector vec(size_t len, const double* data) {
+Vector create_vec(size_t len, const double* data) {
     Vector vec = init_vec(len);
-    memcpy(vec.data, data, sizeof(double) * len);
+    memcpy(vec.data, data, sizeof(*data) * len);
 
     return vec;
 }
@@ -39,13 +39,18 @@ void free_vec(Vector* vec) {
 Vector vec_scalar_sum(Vector* vec, double scalar, bool inplace) {
     assert(vec->data != NULL);
 
-    for (int i = 0; i < vec->shape; i++) {
-        vec->data[i] = vec->data[i] + scalar;
-    }
-    
     if (!inplace) {
-        Vector new_vec = *vec;
+        Vector new_vec = *vec; 
+
+        for (size_t j = 0; j < new_vec.shape; j++) {
+            new_vec.data[j] = new_vec.data[j] + scalar;
+        }
+
         return new_vec;
+    }
+
+    for (size_t i = 0; i < vec->shape; i++) {
+        vec->data[i] = vec->data[i] + scalar;
     }
 
     return *vec;
@@ -54,16 +59,17 @@ Vector vec_scalar_sum(Vector* vec, double scalar, bool inplace) {
 Vector vec_scalar_mul(Vector* vec, double scalar, bool inplace) {
     assert(vec->data != NULL);
 
-    Vector new_vec = *vec; 
-    for (int j = 0; j < new_vec.shape; j++) {
-        new_vec.data[j] = new_vec.data[j] * scalar;
-    }
-
     if (!inplace) {
+        Vector new_vec = *vec; 
+
+        for (size_t j = 0; j < new_vec.shape; j++) {
+            new_vec.data[j] = new_vec.data[j] * scalar;
+        }
+
         return new_vec;
     }
 
-    for (int i = 0; i < vec->shape; i++) {
+    for (size_t i = 0; i < vec->shape; i++) {
         vec->data[i] = vec->data[i] * scalar;
     }
 
@@ -75,7 +81,7 @@ Vector vec_sum(const Vector* vec1, const Vector* vec2) {
 
     Vector new_vec = init_vec(vec1->shape);
 
-    for (int i = 0; i < vec1->shape; i++) {
+    for (size_t i = 0; i < vec1->shape; i++) {
         new_vec.data[i] = vec1->data[i] + vec2->data[i]; 
     } 
 
@@ -86,7 +92,7 @@ double vec_sqrd_norm(const Vector* vec) {
     assert(vec->data != NULL);
 
     double norm = 0.0;    
-    for (int i = 0; i < vec->shape; i++) {
+    for (size_t i = 0; i < vec->shape; i++) {
         norm = norm + (vec->data[i] * vec->data[i]);
     }
 
@@ -97,7 +103,7 @@ double vec_norm(const Vector* vec) {
     assert(vec->data != NULL);
 
     double norm = 0.0;    
-    for (int i = 0; i < vec->shape; i++) {
+    for (size_t i = 0; i < vec->shape; i++) {
         norm = norm + (vec->data[i] * vec->data[i]);
     }
 
@@ -108,7 +114,7 @@ double dot_product(const Vector* vec1, const Vector* vec2) {
     assert(vec1->shape == vec2->shape && vec1->data != NULL && vec2->data != NULL);
 
     double product = 0.0;
-    for (int i = 0; i < vec1->shape; i++) {
+    for (size_t i = 0; i < vec1->shape; i++) {
         product = product + (vec1->data[i] * vec2->data[i]); 
     }
 

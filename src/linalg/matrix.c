@@ -1,111 +1,154 @@
+#include "cml/vector.h"
 #include <assert.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <cml/matrix.h>
 
-double getMatrixElem(Matrix* mat, u32 row, u32 col) {
-    return mat->data[row * mat->shape.cols + col];
+static double get_matrix_elem(const Matrix* mat, size_t row, size_t col) {
+    return mat->data[row * mat->n + col];
 }
 
-u32 getMatrixPos(Matrix* mat, u32 row, u32 col) {
-    return row * mat->shape.cols + col;
+static size_t get_matrix_pos(const Matrix* mat, size_t row, size_t col) {
+    return row * mat->n + col;
 }
 
-Matrix createMatrix(u32 rows, u32 cols) {
-    double* matData = calloc(rows * cols, sizeof(*matData));
+static Matrix init_mat(size_t rows, size_t cols) {
+    double* data = calloc(rows * cols, sizeof(*data));
 
     Matrix mat;
-    mat.shape.rows = rows;
-    mat.shape.cols = cols;
-    mat.data = matData;
-
-    return mat;
-}
-
-Matrix createMatrixFromData(u32 rows, u32 cols, double* data) {
-    Matrix mat;
-    mat.shape.rows = rows;
-    mat.shape.cols = cols;
+    mat.m = rows;
+    mat.n = cols;
     mat.data = data;
 
     return mat;
 }
 
-void freeMatrix(Matrix* mat) {
+Matrix create_mat(size_t rows, size_t cols, const double* data) {
+    Matrix mat = init_mat(rows, cols); 
+    memcpy(mat.data, data, sizeof(*data) * rows * cols);
+    
+    return mat;
+}
+
+void free_mat(Matrix* mat) {
     if (mat == NULL) {
-        printf("Passed NULL matrix\n");
+        printf("Trying to deallocate a NULL Matrix pointer\n");
         return;
-    } 
+    }
 
+    assert(mat->data != NULL);
     free(mat->data);
+
     mat->data = NULL;
+    mat->m = 0;
+    mat->n = 0;
 
     return;
 }
 
-Shape shape(Matrix* mat) {
-    Shape s;
-    s.rows = mat->shape.rows;
-    s.cols = mat->shape.cols;
+Matrix mat_scalar_sum(Matrix* mat, double scalar, bool inplace) {
+    assert(mat->data != NULL); 
 
-    return s;
-}
+    if (!inplace) {
+        Matrix new_mat = *mat;
 
-void scalarMul(double scalar, Matrix* mat) {
-    for (u32 i = 0; i < mat->shape.rows; i++) {
-        for (u32 j = 0; j < mat->shape.cols; j++) {
-            u32 idx = getMatrixPos(mat, i, j);
-            mat->data[idx] *= scalar;
+        for (size_t j = 0; j < new_mat.n; j++) {
+            for (size_t i = 0; i < new_mat.m; i++) {
+                size_t curr_idx = get_matrix_pos(&new_mat, i, j);
+                new_mat.data[curr_idx] = new_mat.data[curr_idx] + scalar;               
+            }
+        }
+
+        return new_mat;
+    }
+
+    for (size_t y = 0; y < mat->n; y++) {
+        for (size_t x = 0; x < mat->m; x++) {
+            size_t curr_idx = get_matrix_pos(mat, x, y);
+            mat->data[curr_idx] = mat->data[curr_idx] + scalar;
         }
     }
 
-    return;
+    return *mat;
 }
 
-void scalarSum(double scalar, Matrix* mat) {
-    for (u32 i = 0; i < mat->shape.rows; i++) {
-        for (u32 j = 0; j < mat->shape.cols; j++) {
-            u32 idx = getMatrixPos(mat, i, j);
-            mat->data[idx] += scalar;
+Matrix mat_scalar_mul(Matrix* mat, double scalar, bool inplace) {
+    assert(mat->data != NULL); 
+
+    if (!inplace) {
+        Matrix new_mat = *mat;
+
+        for (size_t j = 0; j < new_mat.n; j++) {
+            for (size_t i = 0; i < new_mat.m; i++) {
+                size_t curr_idx = get_matrix_pos(&new_mat, i, j);
+                new_mat.data[curr_idx] = new_mat.data[curr_idx] * scalar;               
+            }
+        }
+
+        return new_mat;
+    }
+
+    for (size_t y = 0; y < mat->n; y++) {
+        for (size_t x = 0; x < mat->m; x++) {
+            size_t curr_idx = get_matrix_pos(mat, x, y);
+            mat->data[curr_idx] = mat->data[curr_idx] * scalar;
         }
     }
 
-    return;
+    return *mat;
 }
 
-//TODO: Find a way to do this using only for loops and indexes i, j and k
-Matrix matMul(Matrix* mat1, Matrix* mat2) { 
-    assert(mat1->shape.cols == mat2->shape.rows);
+Matrix mat_sum(const Matrix* mat1, const Matrix* mat2) {
+    assert(mat1->m == mat2->m && mat1->n == mat2->n);
+    assert(mat1->data != NULL && mat2->data != NULL);
 
-    u32 totalRows = mat1->shape.rows;
-    u32 totalCols = mat2->shape.cols;
-
-    Matrix finalMat = createMatrix(totalRows, totalCols);
-
-    Vector vecX = createVector(totalRows);
-    Vector vecY = createVector(totalCols);
-
-    return finalMat;
-}
-
-Matrix matSum(Matrix* mat1, Matrix* mat2) {
-    u32 rows = mat1->shape.rows;
-    u32 cols = mat1->shape.cols;
-
-    assert(rows == mat2->shape.rows && cols == mat2->shape.cols);
-
-    double** matData = malloc(rows * cols * sizeof(**matData));
-
-    Matrix finalMat = createMatrix(rows, cols);
-
-    for (u32 i = 0; i < rows; i++) {
-        for (u32 j = 0; j < cols; j++) {
-            u32 idx = getMatrixPos(&finalMat, i, j);
-            finalMat.data[idx] = mat1->data[idx] + mat2->data[idx];
+    Matrix new_mat = init_mat(mat1->m, mat1->n);
+    for (size_t j = 0; j < mat1->n; j++) {
+        for (size_t i = 0; i < mat1->m; i++) {
+            size_t curr_idx = get_matrix_pos(&new_mat, i, j);
+            new_mat.data[curr_idx] = mat1->data[curr_idx] + mat2->data[curr_idx];
         }
     }
 
-    return finalMat;
+    return new_mat;
+}
+
+Matrix mat_mul(const Matrix* left_mat, const Matrix* right_mat) {
+    assert(left_mat->n == right_mat->m);
+    assert(left_mat->data != NULL && right_mat->data != NULL);
+
+    Matrix new_mat = init_mat(left_mat->m, right_mat->n);
+    
+    for (size_t j = 0; j < new_mat.n; j++) {
+        for (size_t i = 0; i < new_mat.m; i++) {
+            for (size_t k = 0; k < left_mat->n; k++) {
+                size_t new_mat_idx = get_matrix_pos(&new_mat, i, j); 
+                size_t left_idx = get_matrix_pos(left_mat, i, k);
+                size_t right_idx = get_matrix_pos(right_mat, k, j);
+
+                new_mat.data[new_mat_idx] += left_mat->data[left_idx] * right_mat->data[right_idx];
+            }
+        }
+    }
+
+    return new_mat;
+}
+
+Vector mat_vec_mul(const Matrix* mat, const Vector* vec) {
+    assert(mat->n == vec->shape);
+    assert(mat->data != NULL && vec->data != NULL);
+
+    double* all_zeros = calloc(mat->m, sizeof(*all_zeros));
+    Vector new_vec = create_vec(mat->m, all_zeros); 
+
+    for (size_t i = 0; i < mat->m; i++) {
+        for (size_t j = 0; j < vec->shape; j++) {
+            size_t mat_idx = get_matrix_pos(mat, i, j);
+            new_vec.data[i] += mat->data[mat_idx] * vec->data[j];
+        }
+    }
+
+    return new_vec;
 }

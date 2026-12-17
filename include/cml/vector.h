@@ -10,7 +10,7 @@ typedef struct {
 } Vector;
 
 //funcs for managing the lifetime of vectors
-Vector vec(size_t len, const double* data);
+Vector create_vec(size_t len, const double* data);
 void free_vec(Vector* vec);
 
 //funcs for basic operations between vectors and scalars
