@@ -56,6 +56,12 @@ int main() {
     double cos_sim = cosine_dot_product(xy, x_norm, y_norm);
 
     assert(cos_sim == 0.0);
+
+    free_vec(&vec1);
+    free_vec(&vec2);
+    free_vec(&vec4);
+    free_vec(&x);
+    free_vec(&y);
 }
 
 
