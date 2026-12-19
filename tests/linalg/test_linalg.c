@@ -18,13 +18,24 @@ int main() {
 
     //Vector operations with scalars
     Vector vec3 = vec_scalar_sum(&vec1, 1.0, true);
-    printf("Vector 1 data equal to Vector 3 data: %d\n", vec1.data == vec3.data);
+    assert(vec1.data == vec3.data);
 
     Vector vec4 = vec_scalar_mul(&vec2, 2.0, false);
-    printf("Vector 2 data equal to Vector 4 data: %d\n", vec2.data == vec4.data);
+    assert(vec2.data != vec4.data);
+
+    printf("Vector 2:\n");
+    for (size_t i = 0; i < vec_shape; i++) {
+        printf("%f\n", vec2.data[i]);
+    }
+
+    printf("Vector 4:\n");
+    for (size_t i = 0; i < vec_shape; i++) {
+        printf("%f\n", vec4.data[i]);
+    }
 
     //dot product
     double result = dot_product(&vec2, &vec4);
+    printf("Dot product vec2 x vec4: %f\n", result);
     assert(result == 8.0);
 
     //norm

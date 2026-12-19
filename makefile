@@ -1,5 +1,5 @@
 #target executables
-LINALG_TEST := test_linalg
+TEST_LINALG := test_linalg
 
 #tests dir
 TEST_LINALG_DIR := ./tests/linalg
@@ -20,10 +20,11 @@ LINALG_SRCS := $(shell find $(LINALG_DIR) -name '*.c')
 CC := clang
 CPPFLAGS := -Iinclude
 CFLAGS := -Wall -Wextra -std=c17 -O0 -fsanitize=address,undefined
+LIBFLAGS := -lm
 
 .PHONY: linalg
 linalg: $(BUILD_DIR)
-	$(CC) $(CFLAGS) $(CPPFLAGS) $(LINALG_SRCS) $(TEST_LINALG_SRCS) -o $(BUILD_DIR)/$(TEST_LINALG)
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(LIBFLAGS) $(LINALG_SRCS) $(TEST_LINALG_SRCS) -o $(BUILD_DIR)/$(TEST_LINALG)
 
 $(BUILD_DIR):
 	mkdir $(BUILD_DIR)

@@ -40,10 +40,10 @@ Vector vec_scalar_sum(Vector* vec, double scalar, bool inplace) {
     assert(vec->data != NULL);
 
     if (!inplace) {
-        Vector new_vec = *vec; 
+        Vector new_vec = init_vec(vec->shape); 
 
         for (size_t j = 0; j < new_vec.shape; j++) {
-            new_vec.data[j] = new_vec.data[j] + scalar;
+            new_vec.data[j] = vec->data[j] + scalar;
         }
 
         return new_vec;
@@ -60,10 +60,10 @@ Vector vec_scalar_mul(Vector* vec, double scalar, bool inplace) {
     assert(vec->data != NULL);
 
     if (!inplace) {
-        Vector new_vec = *vec; 
+        Vector new_vec = init_vec(vec->shape); 
 
         for (size_t j = 0; j < new_vec.shape; j++) {
-            new_vec.data[j] = new_vec.data[j] * scalar;
+            new_vec.data[j] = vec->data[j] * scalar;
         }
 
         return new_vec;

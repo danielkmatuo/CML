@@ -52,12 +52,12 @@ Matrix mat_scalar_sum(Matrix* mat, double scalar, bool inplace) {
     assert(mat->data != NULL); 
 
     if (!inplace) {
-        Matrix new_mat = *mat;
+        Matrix new_mat = init_mat(mat->m, mat->n);
 
         for (size_t j = 0; j < new_mat.n; j++) {
             for (size_t i = 0; i < new_mat.m; i++) {
                 size_t curr_idx = get_matrix_pos(&new_mat, i, j);
-                new_mat.data[curr_idx] = new_mat.data[curr_idx] + scalar;               
+                new_mat.data[curr_idx] = mat->data[curr_idx] + scalar;               
             }
         }
 
@@ -78,12 +78,12 @@ Matrix mat_scalar_mul(Matrix* mat, double scalar, bool inplace) {
     assert(mat->data != NULL); 
 
     if (!inplace) {
-        Matrix new_mat = *mat;
+        Matrix new_mat = init_mat(mat->m, mat->n);
 
         for (size_t j = 0; j < new_mat.n; j++) {
             for (size_t i = 0; i < new_mat.m; i++) {
                 size_t curr_idx = get_matrix_pos(&new_mat, i, j);
-                new_mat.data[curr_idx] = new_mat.data[curr_idx] * scalar;               
+                new_mat.data[curr_idx] = mat->data[curr_idx] * scalar;               
             }
         }
 
@@ -105,6 +105,7 @@ Matrix mat_sum(const Matrix* mat1, const Matrix* mat2) {
     assert(mat1->data != NULL && mat2->data != NULL);
 
     Matrix new_mat = init_mat(mat1->m, mat1->n);
+
     for (size_t j = 0; j < mat1->n; j++) {
         for (size_t i = 0; i < mat1->m; i++) {
             size_t curr_idx = get_matrix_pos(&new_mat, i, j);
@@ -150,5 +151,6 @@ Vector mat_vec_mul(const Matrix* mat, const Vector* vec) {
         }
     }
 
+    free(all_zeros);
     return new_vec;
 }
