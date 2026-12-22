@@ -6,16 +6,20 @@
 
 #include <cml/matrix.h>
 
-static double get_matrix_elem(const Matrix* mat, size_t row, size_t col) {
-    return mat->data[row * mat->n + col];
-}
+//OLD IMPLEMENTATION
+//static double get_matrix_elem(const Matrix* mat, size_t row, size_t col) {
+//    return mat->data[row * mat->n + col];
+//}
 
-static size_t get_matrix_pos(const Matrix* mat, size_t row, size_t col) {
-    return row * mat->n + col;
-}
+//static size_t get_matrix_pos(const Matrix* mat, size_t row, size_t col) {
+//    return row * mat->n + col;
+//}
 
 static Matrix init_mat(size_t rows, size_t cols) {
-    double* data = calloc(rows * cols, sizeof(*data));
+    double** data = calloc(rows, sizeof(*data));
+    for (size_t i = 0; i < rows; i++) {
+        data[i] = calloc(cols, sizeof(**data));
+    }
 
     Matrix mat;
     mat.m = rows;
@@ -25,9 +29,13 @@ static Matrix init_mat(size_t rows, size_t cols) {
     return mat;
 }
 
-Matrix create_mat(size_t rows, size_t cols, const double* data) {
+Matrix create_mat(size_t rows, size_t cols, const double data[rows][cols]) {
     Matrix mat = init_mat(rows, cols); 
-    memcpy(mat.data, data, sizeof(*data) * rows * cols);
+    for (size_t j = 0; j < cols; j++) {
+        for (size_t i = 0; i < rows; i++) {
+            mat.data[i][j] = data[i][j];
+        }
+    } 
     
     return mat;
 }
@@ -39,6 +47,10 @@ void free_mat(Matrix* mat) {
     }
 
     assert(mat->data != NULL);
+    
+    for (size_t i = 0; i < mat->m; i++) {
+        free(mat->data[i]);
+    }
     free(mat->data);
 
     mat->data = NULL;
@@ -56,8 +68,7 @@ Matrix mat_scalar_sum(Matrix* mat, double scalar, bool inplace) {
 
         for (size_t j = 0; j < new_mat.n; j++) {
             for (size_t i = 0; i < new_mat.m; i++) {
-                size_t curr_idx = get_matrix_pos(&new_mat, i, j);
-                new_mat.data[curr_idx] = mat->data[curr_idx] + scalar;               
+                new_mat.data[i][j] = mat->data[i][j] + scalar;               
             }
         }
 
@@ -66,8 +77,7 @@ Matrix mat_scalar_sum(Matrix* mat, double scalar, bool inplace) {
 
     for (size_t y = 0; y < mat->n; y++) {
         for (size_t x = 0; x < mat->m; x++) {
-            size_t curr_idx = get_matrix_pos(mat, x, y);
-            mat->data[curr_idx] = mat->data[curr_idx] + scalar;
+            mat->data[x][y] = mat->data[x][y] + scalar;
         }
     }
 
@@ -82,8 +92,7 @@ Matrix mat_scalar_mul(Matrix* mat, double scalar, bool inplace) {
 
         for (size_t j = 0; j < new_mat.n; j++) {
             for (size_t i = 0; i < new_mat.m; i++) {
-                size_t curr_idx = get_matrix_pos(&new_mat, i, j);
-                new_mat.data[curr_idx] = mat->data[curr_idx] * scalar;               
+                new_mat.data[i][j] = mat->data[i][j] * scalar;               
             }
         }
 
@@ -92,8 +101,7 @@ Matrix mat_scalar_mul(Matrix* mat, double scalar, bool inplace) {
 
     for (size_t y = 0; y < mat->n; y++) {
         for (size_t x = 0; x < mat->m; x++) {
-            size_t curr_idx = get_matrix_pos(mat, x, y);
-            mat->data[curr_idx] = mat->data[curr_idx] * scalar;
+            mat->data[x][y] = mat->data[x][y] * scalar;
         }
     }
 
@@ -108,8 +116,7 @@ Matrix mat_sum(const Matrix* mat1, const Matrix* mat2) {
 
     for (size_t j = 0; j < mat1->n; j++) {
         for (size_t i = 0; i < mat1->m; i++) {
-            size_t curr_idx = get_matrix_pos(&new_mat, i, j);
-            new_mat.data[curr_idx] = mat1->data[curr_idx] + mat2->data[curr_idx];
+            new_mat.data[i][j] = mat1->data[i][j] + mat2->data[i][j];
         }
     }
 
@@ -125,11 +132,7 @@ Matrix mat_mul(const Matrix* left_mat, const Matrix* right_mat) {
     for (size_t j = 0; j < new_mat.n; j++) {
         for (size_t i = 0; i < new_mat.m; i++) {
             for (size_t k = 0; k < left_mat->n; k++) {
-                size_t new_mat_idx = get_matrix_pos(&new_mat, i, j); 
-                size_t left_idx = get_matrix_pos(left_mat, i, k);
-                size_t right_idx = get_matrix_pos(right_mat, k, j);
-
-                new_mat.data[new_mat_idx] += left_mat->data[left_idx] * right_mat->data[right_idx];
+                new_mat.data[i][j] += left_mat->data[i][k] * right_mat->data[k][j];
             }
         }
     }
@@ -146,8 +149,7 @@ Vector mat_vec_mul(const Matrix* mat, const Vector* vec) {
 
     for (size_t i = 0; i < mat->m; i++) {
         for (size_t j = 0; j < vec->shape; j++) {
-            size_t mat_idx = get_matrix_pos(mat, i, j);
-            new_vec.data[i] += mat->data[mat_idx] * vec->data[j];
+            new_vec.data[i] += mat->data[i][j] * vec->data[j];
         }
     }
 

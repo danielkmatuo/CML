@@ -8,11 +8,11 @@
 typedef struct {
     size_t m;
     size_t n;
-    double* data;
+    double** data;
 } Matrix;
 
 //lifetime funcs
-Matrix create_mat(size_t rows, size_t cols, const double* data);
+Matrix create_mat(size_t rows, size_t cols, const double data[rows][cols]);
 void free_mat(Matrix* mat);
 
 //basic scalar operations with matrices

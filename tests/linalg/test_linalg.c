@@ -62,6 +62,24 @@ int main() {
     free_vec(&vec4);
     free_vec(&x);
     free_vec(&y);
+
+    double identity_data[3][3] = {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}};
+    double left_data[3][3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+    double right_data[3][2] = {{1, 1}, {1, 1}, {1, 1}};
+    
+    size_t m = 3;
+    size_t n = 2;
+
+    Matrix identity = create_mat(m, m, identity_data);
+    Matrix left = create_mat(m, m, left_data);
+    Matrix right = create_mat(m, n, right_data);
+
+    assert(identity.m == m && identity.n == m && left.m == m && left.n == m && right.n == n);
+    assert(identity.data[0][0] == 1.0 && identity.data[1][1] == 1.0 && identity.data[2][2] == 1.0);
+
+    free_mat(&identity);
+    free_mat(&left);
+    free_mat(&right);
 }
 
 
