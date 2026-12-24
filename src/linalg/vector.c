@@ -22,6 +22,12 @@ Vector create_vec(size_t len, const double* data) {
     return vec;
 }
 
+Vector copy_vec(const Vector* vec) {
+    Vector copy = create_vec(vec->shape, vec->data);
+
+    return copy;
+}
+
 void free_vec(Vector* vec) {
     if (vec == NULL) {
         printf("Trying to deallocate a NULL Vector pointer\n");
@@ -127,3 +133,23 @@ double cosine_dot_product(double product, double norm_vec1, double norm_vec2) {
     return result;
 }
 
+Vector projection(const Vector* vec, const Vector* direction) {
+    double scalar = dot_product(vec, direction) / dot_product(direction, direction);
+    Vector copy = copy_vec(vec);
+
+    return vec_scalar_mul(&copy, scalar, true);
+}
+
+bool are_orthogonal(const Vector* vec1, const Vector* vec2) {
+    double norm_vec1 = vec_norm(vec1);
+    double norm_vec2 = vec_norm(vec2);
+    double product = dot_product(vec1, vec2);
+
+    double cos_similarity = cosine_dot_product(product, norm_vec1, norm_vec2);
+
+    if (cos_similarity) {
+        return true;
+    }
+
+    return false;
+}

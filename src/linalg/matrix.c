@@ -40,6 +40,20 @@ Matrix create_mat(size_t rows, size_t cols, const double data[rows][cols]) {
     return mat;
 }
 
+Matrix copy_mat(const Matrix* mat) {
+    double mat_data[mat->m][mat->n];
+
+    for (size_t j = 0; j < mat->n; j++) {
+        for (size_t i = 0; i < mat->m; i++) {
+            mat_data[i][j] = mat->data[i][j];
+        }
+    }
+
+    Matrix copy = create_mat(mat->m, mat->n, mat_data);
+
+    return copy;
+}
+
 void free_mat(Matrix* mat) {
     if (mat == NULL) {
         printf("Trying to deallocate a NULL Matrix pointer\n");

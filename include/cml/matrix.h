@@ -13,6 +13,7 @@ typedef struct {
 
 //lifetime funcs
 Matrix create_mat(size_t rows, size_t cols, const double data[rows][cols]);
+Matrix copy_mat(const Matrix* mat);
 void free_mat(Matrix* mat);
 
 //basic scalar operations with matrices
