@@ -13,12 +13,12 @@ typedef struct {
 
 //lifetime funcs
 Matrix create_mat(size_t rows, size_t cols, const double data[rows][cols]);
-Matrix copy_mat(const Matrix* mat);
+Matrix deep_copy_mat(const Matrix* mat);
 void free_mat(Matrix* mat);
 
 //basic scalar operations with matrices
-Matrix mat_scalar_sum(Matrix* mat, double scalar, bool inplace);
-Matrix mat_scalar_mul(Matrix* mat, double scalar, bool inplace);
+Matrix mat_scalar_sum(Matrix* mat, double scalar, bool deep);
+Matrix mat_scalar_mul(Matrix* mat, double scalar, bool deep);
 
 //basic operations between matrices
 Matrix mat_sum(const Matrix* mat1, const Matrix* mat2);
@@ -26,5 +26,8 @@ Matrix mat_mul(const Matrix* left_mat, const Matrix* right_mat);
 
 //basic operations between matrices and vectors
 Vector mat_vec_mul(const Matrix* mat, const Vector* vec);
+
+//matrix transformations
+Matrix transpose(const Matrix* mat);
 
 #endif

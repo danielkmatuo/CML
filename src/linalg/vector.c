@@ -22,7 +22,8 @@ Vector create_vec(size_t len, const double* data) {
     return vec;
 }
 
-Vector copy_vec(const Vector* vec) {
+Vector deep_copy_vec(const Vector* vec) {
+    assert(vec != NULL && vec->data != NULL);
     Vector copy = create_vec(vec->shape, vec->data);
 
     return copy;
@@ -42,10 +43,10 @@ void free_vec(Vector* vec) {
     return;
 }
 
-Vector vec_scalar_sum(Vector* vec, double scalar, bool inplace) {
+Vector vec_scalar_sum(Vector* vec, double scalar, bool deep) {
     assert(vec->data != NULL);
 
-    if (!inplace) {
+    if (!deep) {
         Vector new_vec = init_vec(vec->shape); 
 
         for (size_t j = 0; j < new_vec.shape; j++) {
@@ -62,10 +63,10 @@ Vector vec_scalar_sum(Vector* vec, double scalar, bool inplace) {
     return *vec;
 }
 
-Vector vec_scalar_mul(Vector* vec, double scalar, bool inplace) {
+Vector vec_scalar_mul(Vector* vec, double scalar, bool deep) {
     assert(vec->data != NULL);
 
-    if (!inplace) {
+    if (!deep) {
         Vector new_vec = init_vec(vec->shape); 
 
         for (size_t j = 0; j < new_vec.shape; j++) {
@@ -135,7 +136,7 @@ double cosine_dot_product(double product, double norm_vec1, double norm_vec2) {
 
 Vector projection(const Vector* vec, const Vector* direction) {
     double scalar = dot_product(vec, direction) / dot_product(direction, direction);
-    Vector copy = copy_vec(vec);
+    Vector copy = deep_copy_vec(direction);
 
     return vec_scalar_mul(&copy, scalar, true);
 }
@@ -147,9 +148,16 @@ bool are_orthogonal(const Vector* vec1, const Vector* vec2) {
 
     double cos_similarity = cosine_dot_product(product, norm_vec1, norm_vec2);
 
-    if (cos_similarity) {
+    if (cos_similarity == 0.0) {
         return true;
     }
 
     return false;
+}
+
+Vector normalize_vec(const Vector* vec, double norm) {
+    double scalar = 1.0 / norm; 
+    Vector normalized = deep_copy_vec(vec);
+
+    return vec_scalar_mul(&normalized, scalar, true);
 }

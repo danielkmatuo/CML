@@ -40,16 +40,16 @@ Matrix create_mat(size_t rows, size_t cols, const double data[rows][cols]) {
     return mat;
 }
 
-Matrix copy_mat(const Matrix* mat) {
-    double mat_data[mat->m][mat->n];
+Matrix deep_copy_mat(const Matrix* mat) {
+    assert(mat != NULL && mat->data != NULL);
+
+    Matrix copy = init_mat(mat->m, mat->n);
 
     for (size_t j = 0; j < mat->n; j++) {
         for (size_t i = 0; i < mat->m; i++) {
-            mat_data[i][j] = mat->data[i][j];
+            copy.data[i][j] = mat->data[i][j];
         }
     }
-
-    Matrix copy = create_mat(mat->m, mat->n, mat_data);
 
     return copy;
 }
@@ -74,10 +74,10 @@ void free_mat(Matrix* mat) {
     return;
 }
 
-Matrix mat_scalar_sum(Matrix* mat, double scalar, bool inplace) {
+Matrix mat_scalar_sum(Matrix* mat, double scalar, bool deep) {
     assert(mat->data != NULL); 
 
-    if (!inplace) {
+    if (!deep) {
         Matrix new_mat = init_mat(mat->m, mat->n);
 
         for (size_t j = 0; j < new_mat.n; j++) {
@@ -98,10 +98,10 @@ Matrix mat_scalar_sum(Matrix* mat, double scalar, bool inplace) {
     return *mat;
 }
 
-Matrix mat_scalar_mul(Matrix* mat, double scalar, bool inplace) {
+Matrix mat_scalar_mul(Matrix* mat, double scalar, bool deep) {
     assert(mat->data != NULL); 
 
-    if (!inplace) {
+    if (!deep) {
         Matrix new_mat = init_mat(mat->m, mat->n);
 
         for (size_t j = 0; j < new_mat.n; j++) {
@@ -169,4 +169,18 @@ Vector mat_vec_mul(const Matrix* mat, const Vector* vec) {
 
     free(all_zeros);
     return new_vec;
+}
+
+Matrix transpose(const Matrix* mat) {
+    Matrix mat_t = init_mat(mat->n, mat->m);
+
+    for (size_t j = 0; j < mat->n; j++) {
+        for (size_t i = 0; i < mat->m; i++) {
+            for (size_t k = 0; k < mat->m; k++) {
+                mat_t.data[j][k] = mat->data[k][j];
+            }
+        }
+    }
+
+    return mat_t;
 }
