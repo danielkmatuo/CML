@@ -39,7 +39,7 @@ double variance(const Vector* feature) {
     double nominator = 0.0;
 
     for (size_t i = 0; i < len; i++) {
-        nominator += feature->data[i] - mean; 
+        nominator += pow(feature->data[i] - mean, 2); 
     }
 
     return nominator / (len - 1);
@@ -74,6 +74,8 @@ double pearson_correlation(const Vector* feature1, const Vector* feature2) {
         nominator += (feature1->data[i] - mean_x) * (feature2->data[i] - mean_y);
         denominator += sqrt(pow(feature1->data[i] - mean_x, 2) * pow(feature2->data[i] - mean_y, 2));
     }
+    
+    assert(denominator != 0.0);
 
     return nominator / denominator;
 }
